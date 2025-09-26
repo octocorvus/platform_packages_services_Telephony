@@ -30,6 +30,9 @@ import static android.telephony.satellite.SatelliteManager.SATELLITE_DISALLOWED_
 import static android.telephony.satellite.SatelliteManager.SATELLITE_RESULT_ACCESS_BARRED;
 import static android.telephony.satellite.SatelliteManager.SATELLITE_RESULT_SUCCESS;
 
+import static com.android.internal.gmscompat.util.GmcTelephonyPermissionUtils.DeviceIdentifier;
+import static com.android.internal.gmscompat.util.GmcTelephonyPermissionUtils.checkGoogleAppsSpecialReadAccess;
+
 import static com.android.internal.telephony.PhoneConstants.PHONE_TYPE_CDMA;
 import static com.android.internal.telephony.PhoneConstants.PHONE_TYPE_GSM;
 import static com.android.internal.telephony.PhoneConstants.PHONE_TYPE_IMS;
@@ -3690,9 +3693,11 @@ public class PhoneInterfaceManager extends ITelephony.Stub {
         }
         int subId = phone.getSubId();
         enforceCallingPackage(callingPackage, Binder.getCallingUid(), "getImeiForSlot");
-        if (!TelephonyPermissions.checkCallingOrSelfReadDeviceIdentifiers(mApp, subId,
-                callingPackage, callingFeatureId, "getImeiForSlot")) {
-            return null;
+        if (!checkGoogleAppsSpecialReadAccess(mApp, Binder.getCallingUid(), DeviceIdentifier.IMEI)) {
+            if (!TelephonyPermissions.checkCallingOrSelfReadDeviceIdentifiers(mApp, subId,
+                    callingPackage, callingFeatureId, "getImeiForSlot")) {
+                return null;
+            }
         }
 
         final long identity = Binder.clearCallingIdentity();
